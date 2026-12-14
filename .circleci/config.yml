@@ -1,0 +1,37 @@
+version: 2.1
+
+orbs:
+  playwright: playwright-community/playwright@1.0.0
+
+jobs:
+  e2e:
+    docker:
+      - image: mcr.microsoft.com/playwright:v1.49.0-jammy
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Install backend deps
+          command: npm ci
+      - run:
+          name: Install client deps
+          command: cd client && npm ci
+      - run:
+          name: Build client
+          command: cd client && npm run build
+      - run:
+          name: Start backend and run tests
+          command: |
+            NODE_ENV=test DB_PATH=/tmp/test.db JWT_SECRET=ci-secret PORT=3003 node server/index.js &
+            sleep 3
+            npx playwright test
+          environment:
+            NODE_ENV: test
+            DB_PATH: /tmp/test.db
+            JWT_SECRET: ci-secret
+            PORT: "3003"
+
+workflows:
+  e2e:
+    jobs:
+      - e2e
