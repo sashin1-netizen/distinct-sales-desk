@@ -71,8 +71,11 @@ app.get('*', (req, res, next) => {
 })
 
 const PORT = process.env.PORT || 3003
-if (process.env.NODE_ENV !== 'test') {
+const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]
+if (isMainModule || process.env.NODE_ENV !== 'test') {
   app.listen(PORT, '0.0.0.0', () => console.log('Server on', PORT))
+}
+if (process.env.NODE_ENV !== 'test') {
   // scheduled backup every 6 hours
   setInterval(async () => {
     try {

@@ -19,8 +19,9 @@ jobs:
       - run:
           name: Start backend and run tests
           command: |
+            cp data/desk.db /tmp/test.db
             NODE_ENV=test DB_PATH=/tmp/test.db JWT_SECRET=ci-secret PORT=3003 node server/index.js &
-            sleep 3
+            sleep 5
             npx playwright test
           environment:
             NODE_ENV: test
