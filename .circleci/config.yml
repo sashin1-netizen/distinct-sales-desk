@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   e2e:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.49.0-jammy
+      - image: mcr.microsoft.com/playwright:v1.66.0-jammy
     resource_class: medium
     steps:
       - checkout
