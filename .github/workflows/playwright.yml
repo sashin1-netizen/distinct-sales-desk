@@ -1,0 +1,44 @@
+name: Playwright E2E
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.49.0-jammy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install backend deps
+        run: npm ci
+      - name: Install client deps
+        run: cd client && npm ci
+      - name: Build client
+        run: cd client && npm run build
+      - name: Start backend
+        env:
+          NODE_ENV: test
+          DB_PATH: /tmp/test.db
+          JWT_SECRET: ci-secret
+          PORT: '3003'
+        run: |
+          nohup node server/index.js > /tmp/server.log 2>&1 &
+          sleep 5
+          cat /tmp/server.log
+      - name: Run Playwright
+        env:
+          BASE_URL: http://localhost:3003
+        run: npx playwright test
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

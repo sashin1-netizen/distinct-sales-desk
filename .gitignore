@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+dist/
+*.db-journal
+.DS_Store
+data/desk.backup-*
+*.db-shm
+*.db-wal
