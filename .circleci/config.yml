@@ -8,6 +8,9 @@ jobs:
     steps:
       - checkout
       - run:
+          name: Install build tools
+          command: apt-get update && apt-get install -y python3 build-essential
+      - run:
           name: Install backend deps
           command: npm ci
       - run:
